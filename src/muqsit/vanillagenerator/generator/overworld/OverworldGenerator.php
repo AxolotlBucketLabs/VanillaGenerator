@@ -323,6 +323,9 @@ class OverworldGenerator extends VanillaGenerator{
 		$biomeGrid = $this->getBiomeGridAtLowerRes($x - 2, $z - 2, 10, 10);
 
 		$octaves = $this->getWorldOctaves();
+		$octaves->roughness->size_y = $vertical_sample_count;
+		$octaves->roughness_2->size_y = $vertical_sample_count;
+		$octaves->detail->size_y = $vertical_sample_count;
 		$height_noise = $octaves->height->getFractalBrownianMotion($x, 0, $z, 0.5, 2.0);
 		$roughness_noise = $octaves->roughness->getFractalBrownianMotion($x, 0, $z, 0.5, 2.0);
 		$roughness_noise_2 = $octaves->roughness_2->getFractalBrownianMotion($x, 0, $z, 0.5, 2.0);
@@ -332,9 +335,8 @@ class OverworldGenerator extends VanillaGenerator{
 		$index_height = 0;
 
 		// Sampling densities.
-		// Ideally we would sample 512 (4x4x32) values but in reality we need 825 values (5x5x33).
-		// This is because linear interpolation is done later to re-scale so we need right and
-		// bottom edge values if we want it to be "seamless".
+		// The interpolation needs the right and bottom edge values, so the noise arrays have
+		// 5x5 columns and one sample for every vertical density point.
 		// You can check this picture to have a visualization of how the biomegrid is traversed
 		// (2D plan):
 		// http://i.imgur.com/s4whlZE.png
